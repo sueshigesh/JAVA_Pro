@@ -26,40 +26,25 @@ public class NPlusOneExample {
                 DriverManager.getConnection(url, user, password)) {
 
             // ① ユーザー一覧を取得
-        	final String sql = "SELECT dept_cd, name FROM tbl_m_users";
+        	StringBuilder builder = new StringBuilder();
+        	builder.append("SELECT"); 
+        	builder.append("    users.name AS name");
+        	builder.append("    , dept.dept_name as dept_name "); 
+        	builder.append("FROM");
+        	builder.append("    tbl_m_users users"); 
+        	builder.append("    Inner Join tbl_m_department dept"); 
+        	builder.append("        On users.dept_cd = dept.dept_cd"); 
+    	
+            try (PreparedStatement ps = con.prepareStatement(builder.toString());
+            	ResultSet rs = ps.executeQuery()) {
 
-            try (PreparedStatement ps = con.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery()) {
+            	while (rs.next()) {
 
-                while (rs.next()) {
+					String name = rs.getString("name");
+					String deptName = rs.getString("dept_name");
+					System.out.println("名前：" + name + " 部署：" + deptName);
 
-                	String deptCd = rs.getString("dept_cd");
-                    String name = rs.getString("name");
-
-                    System.out.println("名前：" + name);
-
-                    // ② ユーザーごとに詳細情報を取得
-                    final String detailSql =
-                        "SELECT dept_name FROM tbl_m_department "
-                        + "WHERE dept_cd = ?";
-
-                    try (PreparedStatement detailPs =
-                            con.prepareStatement(detailSql)) {
-
-                        detailPs.setString(1, deptCd);
-
-                        try (ResultSet detailRs =
-                                detailPs.executeQuery()) {
-
-                            if (detailRs.next()) {
-                                System.out.println(
-                                    "部署：" +
-                                    detailRs.getString("dept_name")
-                                );
-                            }
-                        }
-                    }
-                }
+				}
             }
         }
     }
